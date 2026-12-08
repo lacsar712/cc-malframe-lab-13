@@ -1,0 +1,23 @@
+name: cc-malframe-lab-malframe-13
+services:
+  malframe:
+    build: ./backend
+    container_name: cc-malframe-lab-malframe-13
+    ports: ["15012:15000"]
+    volumes:
+      - malframe_sqlite:/data
+      - ./frontend:/app/frontend:ro
+      - ./backend/fixtures:/app/backend/fixtures:ro
+    environment:
+      MALFRAME_DATA: /data
+      MALFRAME_PORT: "15000"
+      PYTHONPATH: /app/backend
+      LAB_FRONTEND: /app/frontend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:15000/login', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+volumes:
+  malframe_sqlite:

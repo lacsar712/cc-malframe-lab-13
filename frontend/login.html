@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>畸形字节流台 · 登录</title>
+  <link rel="stylesheet" href="/static/css/malframe.css" />
+</head>
+<body class="login-wrap">
+  <main class="login-card">
+    <h1>畸形字节流对抗编解码台</h1>
+    <p class="muted">账号 admin · 密码 admin123（值班写口）<br/>样本入库 → 魔数帧解析 → 压缩解压 → 归档展开 → 校验核验 → 对抗报告 → 放行签发</p>
+    <form id="login-form">
+      <label>账号<input name="username" value="admin" autocomplete="username" required /></label>
+      <label>密码<input name="password" type="password" value="admin123" autocomplete="current-password" required /></label>
+      <button type="submit">进入台面</button>
+    </form>
+    <p id="login-error" class="flash hidden"></p>
+  </main>
+  <script src="/static/js/common.js"></script>
+  <script>
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await MF.api("POST", "/api/login", { username: fd.get("username"), password: fd.get("password") });
+        location.href = "/samples.html";
+      } catch (ex) {
+        const err = document.getElementById("login-error");
+        err.textContent = String(ex.message || ex);
+        err.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>畸形字节流台 · 压缩层解压</title>
+  <link rel="stylesheet" href="/static/css/malframe.css" />
+</head>
+<body class="mf-shell">
+<nav class="mf-bottom"><span class="brand">畸形字节流台</span>
+<a href="/samples.html">样本入库</a><a href="/frames.html">帧解析</a><a href="/inflate.html">压缩解压</a><a href="/archives.html">归档展开</a><a href="/checksums.html">校验核验</a><a href="/reports.html">对抗报告</a><a href="/releases.html">放行签发</a>
+<button type="button" id="btn-logout">退出</button></nav>
+  <div class="mf-main">
+    <header class="mf-head">
+      <h1>压缩层解压</h1>
+      <p class="muted">样本入库 → 魔数帧解析 → 压缩解压 → 归档展开 → 校验核验 → 对抗报告 → 放行签发</p>
+      <p id="session-banner" class="muted">加载会话…</p>
+    </header>
+    <div id="flash-bar" class="flash hidden"></div>
+    <section class="card">
+      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div id="data-table"></div>
+    </section>
+    <section class="card">
+      <h2>本工序写入</h2>
+      <form id="action-form" class="grid-form" data-write-only>
+        <label>解压单号<input name="job_no" type="text" required /></label>
+        <label>帧单号<input name="frame_no" type="text" required /></label>
+        <label>算法<input name="algo" type="text" required /></label>
+        <label>膨胀比<input name="ratio" type="number" required /></label>
+        <label>status<input name="status" type="text" required /></label>
+        <label>note<input name="note" type="text"  /></label>
+        <button type="submit" data-write-only>提交写入</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>工序汇总</h2>
+      <pre id="summary-box" class="mono"></pre>
+    </section>
+    <section class="card">
+      <h2>联读</h2>
+      <div class="row">
+        <label>引用键<input id="cross-ref" placeholder="样本标号/单号" /></label>
+        <button type="button" id="btn-cross">联读</button>
+      </div>
+      <pre id="cross-out" class="mono"></pre>
+      <div id="readiness-box" class="muted" style="margin-top:10px"></div>
+    </section>
+
+    <section class="card">
+      <h2>试档探测</h2>
+      <div class="row">
+        <label style="flex:1">十六进制载荷<textarea id="probe-hex" rows="3" placeholder="可粘贴试档hex"></textarea></label>
+      </div>
+      <button type="button" id="btn-probe">运行本页探测</button>
+      <pre id="probe-out" class="mono"></pre>
+    </section>
+    <section class="card">
+      <h2>阻断队列</h2>
+      <div id="triage-hint" class="muted">加载中…</div>
+    </section>
+  </div>
+  <script src="/static/js/common.js"></script>
+  <script src="/static/js/pages/inflate.js"></script>
+</body>
+</html>
