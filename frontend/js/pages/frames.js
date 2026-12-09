@@ -10,6 +10,7 @@
   }
   function bind() {
     MF.wireChrome();
+    MF.guardPage("frames");
     document.getElementById("btn-refresh").onclick = () => refresh().catch((e) => MF.flash(e, true));
     document.getElementById("action-form").onsubmit = async (e) => {
       e.preventDefault();

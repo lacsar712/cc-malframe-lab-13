@@ -3,7 +3,7 @@
 from __future__ import annotations
 from typing import Any
 from db import audit, connect, now_iso
-from services.policy import validate_status
+from services.seal_guard import guarded_update_status
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -52,23 +52,7 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
 
 
 def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
-    if not status:
-        raise ValueError("状态不能为空")
-    validate_status("archive_expand", status)
-    old = get_item(item_id)
-    if not old:
-        raise ValueError("记录不存在")
-    with connect() as conn:
-        conn.execute(
-            "UPDATE archive_expand SET status=?, updated_at=? WHERE id=?",
-            (status, now_iso(), item_id),
-        )
-        conn.commit()
-    audit("archive_expand", item_id, "status", str(old.get("status")) + " -> " + status, actor)
-    item = get_item(item_id)
-    if not item:
-        raise ValueError("记录不存在")
-    return item
+    return guarded_update_status("archive_expand", item_id, status, actor)
 
 
 def summarize() -> dict[str, Any]:

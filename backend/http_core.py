@@ -120,6 +120,47 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
         except PermissionError:
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
+
+    # 章后门闩：只读视图 / 对账 / 热切换
+    from services import gate_switch, seal_guard
+    from services.seal_guard import RollbackBlocked
+    if method == "GET" and path == "/api/gate/mode":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        return json_bytes(gate_switch.snapshot()) + (None, None, None)
+    if method == "POST" and path == "/api/gate/mode":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        mode = str((body or {}).get("mode") or "")
+        try:
+            return json_bytes(gate_switch.switch_mode(mode, u["username"])) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+    if method == "GET" and path == "/api/gate/reconcile":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        report = seal_guard.reconcile()
+        report["mode_diff"] = seal_guard.mode_classification_diff()
+        if report["mode_diff"]:
+            report["ok"] = False
+        return json_bytes(report) + (None, None, None)
+    if method == "GET" and path.startswith("/api/gate/view/"):
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        slug = path.rsplit("/", 1)[-1]
+        try:
+            cfg = seal_guard.table_of(slug)
+        except KeyError as e:
+            return json_bytes({"error": str(e)}, 404) + (None, None, None)
+        return json_bytes(seal_guard.guarded_list(cfg["table"])) + (None, None, None)
     if method == "POST" and path == "/api/gate/probe":
         try:
             require_login(req)
@@ -203,6 +244,10 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             svc = import_module(f"services.{modname}")
             try:
                 item = svc.update_status(item_id, str((body or {}).get("status") or ""), u["username"])
+            except RollbackBlocked as e:
+                # 章后退回试解析 / 同键并发抢写：明确 409 + 主键拒因，绝不静默落库
+                st, b, ct = json_bytes(e.payload(), 409)
+                return st, b, ct, None, None, None
             except ValueError as e:
                 return json_bytes({"error": str(e)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)

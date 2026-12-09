@@ -21,6 +21,28 @@
       <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
+    <section class="card" id="seal-guard-card">
+      <div class="card-head"><h2>章后门闩 · 盖章退回禁令 / 主键拒因 / 热切换</h2>
+        <button type="button" id="btn-guard-refresh">刷新门闩</button></div>
+      <div id="mode-box" class="muted">热切换指示加载中…</div>
+      <div id="guard-table" style="margin-top:10px"></div>
+      <form id="status-form" class="grid-form" data-write-only style="margin-top:10px">
+        <label>行ID<input id="status-id" type="number" required placeholder="上表 id" /></label>
+        <label>推进目标状态<select id="status-target" required>
+          <option value="试解" disabled>试解（章后锁定·禁选）</option>
+          <option value="进行中">进行中</option>
+          <option value="正式">正式</option>
+          <option value="已封">已封</option>
+          <option value="已签发">已签发</option>
+          <option value="已完成">已完成</option>
+          <option value="失败">失败</option>
+        </select></label>
+        <button type="submit" data-write-only>推进状态</button>
+      </form>
+      <p class="muted">盖章列表同显退回禁令：正式章（正式/已封/已签发）落下后，盖章行退回试解一律 409 拒绝，闩锁不可逆。</p>
+      <h3 style="color:#5eead4">页面对账（盖章主行 · 帧解析边 · 解压进度边账实一致）</h3>
+      <div id="reconcile-box" class="muted">对账加载中…</div>
+    </section>
     <section class="card">
       <h2>本工序写入</h2>
       <form id="action-form" class="grid-form" data-write-only>
